@@ -64,6 +64,12 @@
               onsubmit="return confirm('「{{ it.item_code }}」を削除します。よろしいですか？');">
           <button class="btn sm" type="submit" style="background:#c62828;">削除</button>
         </form>
+        {% if user.role.value == 'admin' %}
+        <form method="post" action="/items/{{ it.id }}/force-delete" style="display:inline;"
+              onsubmit="return confirm('【管理者】「{{ it.item_code }}」を履歴ごと完全削除します。元に戻せません。本当に削除しますか？');">
+          <button class="btn sm" type="submit" style="background:#6a1a1a; font-size:10px;">強制削除</button>
+        </form>
+        {% endif %}
       </td>
     </tr>
     {% else %}

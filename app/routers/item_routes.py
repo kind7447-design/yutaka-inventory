@@ -180,6 +180,27 @@ def item_delete(item_id: int, request: Request, db: Session = Depends(get_db)):
     return RedirectResponse("/items", status_code=303)
 
 
+@router.post("/items/{item_id}/force-delete")
+def item_force_delete(item_id: int, request: Request, db: Session = Depends(get_db)):
+    from ..models import Role
+    user = _require_login(request, db)
+    if not user:
+        return RedirectResponse("/login", status_code=303)
+    if user.role != Role.admin:
+        return RedirectResponse("/items", status_code=303)
+    item = db.query(Item).get(item_id)
+    if not item:
+        return RedirectResponse("/items", status_code=303)
+
+    db.query(Receipt).filter(Receipt.item_id == item_id).delete()
+    db.query(UsageReport).filter(UsageReport.item_id == item_id).delete()
+    db.query(PurchaseOrderLine).filter(PurchaseOrderLine.item_id == item_id).delete()
+    db.query(InboundPlan).filter(InboundPlan.item_id == item_id).delete()
+    db.delete(item)
+    db.commit()
+    return RedirectResponse("/items", status_code=303)
+
+
 @router.get("/items/{item_id}/image")
 def item_image(item_id: int, request: Request, db: Session = Depends(get_db)):
     user = _require_login(request, db)
