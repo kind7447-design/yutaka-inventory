@@ -1,0 +1,11 @@
+{
+  "name": "ユタカ在庫管理",
+  "short_name": "ユタカ在庫",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d3349",
+  "theme_color": "#1a5276",
+  "icons": [
+    { "src": "/static/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
