@@ -21,7 +21,7 @@
   <tbody>
     {% for r in rows %}
     <tr>
-      <td>{{ r.received_at.strftime('%Y-%m-%d %H:%M') if r.received_at else '' }}</td>
+      <td>{{ (r.received_at|jst).strftime('%Y-%m-%d %H:%M') if r.received_at else '' }}</td>
       <td>{{ r.item.item_code }}</td><td>{{ r.item.name }}</td>
       <td style="text-align:right;">{{ r.qty }}</td>
       <td>{{ r.operator.name if r.operator else '' }}</td>
@@ -35,7 +35,7 @@
   <tbody>
     {% for r in rows %}
     <tr>
-      <td>{{ r.reported_at.strftime('%Y-%m-%d %H:%M') if r.reported_at else '' }}</td>
+      <td>{{ (r.reported_at|jst).strftime('%Y-%m-%d %H:%M') if r.reported_at else '' }}</td>
       <td>{{ r.item.item_code }}</td><td>{{ r.item.name }}</td>
       <td>{{ '使用' if r.report_type.value=='used' else '仕損' }}</td>
       <td style="text-align:right;">{{ r.qty }}</td>

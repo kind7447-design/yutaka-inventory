@@ -20,7 +20,7 @@
     {% for d in drawings %}
     <tr>
       <td>{{ d.filename }}</td>
-      <td>{{ d.uploaded_at.strftime('%Y-%m-%d %H:%M') if d.uploaded_at else '' }}</td>
+      <td>{{ (d.uploaded_at|jst).strftime('%Y-%m-%d %H:%M') if d.uploaded_at else '' }}</td>
       <td><a class="btn sm" href="/drawings/{{ d.id }}" target="_blank">開く</a></td>
     </tr>
     {% else %}<tr><td colspan="3" style="text-align:center;color:#888;">図面なし</td></tr>{% endfor %}
