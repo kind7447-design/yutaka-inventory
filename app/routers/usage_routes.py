@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, Form, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
 from ..auth import current_user
@@ -58,3 +58,15 @@ def usage_create(
     item.stock_qty = (item.stock_qty or 0) - qty  # 在庫を減らす（マイナス許容）
     db.commit()
     return RedirectResponse("/usage", status_code=303)
+
+
+@router.get("/usage/item-preview")
+def usage_item_preview(code: str = "", db: Session = Depends(get_db)):
+    item = db.query(Item).filter(Item.item_code == code.strip()).first()
+    if not item:
+        return JSONResponse({"id": None})
+    return JSONResponse({
+        "id": item.id,
+        "name": item.name,
+        "has_image": bool(item.image_data),
+    })

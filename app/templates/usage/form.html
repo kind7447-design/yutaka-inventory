@@ -10,8 +10,17 @@
 
 <div class="card" style="margin-bottom:16px;">
   <form method="post" action="/usage">
-    <div class="row">
-      <div><label>固有番号</label><input name="item_code" list="itemlist" value="{{ code }}" required></div>
+    <div class="row" style="align-items:flex-start;">
+      <div>
+        <label>固有番号</label>
+        <input id="item_code_input" name="item_code" list="itemlist" value="{{ code }}" required autocomplete="off">
+        <div id="item_preview" style="margin-top:8px; min-height:56px;">
+          {% if item and item.image_data %}
+          <img src="/items/{{ item.id }}/image" style="height:80px; border-radius:6px; border:1px solid #ddd;">
+          <div style="font-size:12px; color:#555; margin-top:2px;">{{ item.name }}</div>
+          {% endif %}
+        </div>
+      </div>
       <div style="max-width:120px;"><label>数量</label><input name="qty" type="number" min="1" required></div>
       <div style="max-width:160px;"><label>区分</label>
         <select name="report_type">
@@ -29,13 +38,46 @@
   </form>
 </div>
 
+<script>
+(function() {
+  const input = document.getElementById('item_code_input');
+  const preview = document.getElementById('item_preview');
+  let timer;
+
+  function fetchPreview(code) {
+    code = code.trim();
+    if (!code) { preview.innerHTML = ''; return; }
+    fetch('/usage/item-preview?code=' + encodeURIComponent(code))
+      .then(r => r.json())
+      .then(d => {
+        if (d.id) {
+          let html = '';
+          if (d.has_image) {
+            html += `<img src="/items/${d.id}/image" style="height:80px; border-radius:6px; border:1px solid #ddd;">`;
+          }
+          html += `<div style="font-size:12px; color:#555; margin-top:2px;">${d.name || ''}</div>`;
+          preview.innerHTML = html;
+        } else {
+          preview.innerHTML = '';
+        }
+      })
+      .catch(() => { preview.innerHTML = ''; });
+  }
+
+  input.addEventListener('input', function() {
+    clearTimeout(timer);
+    timer = setTimeout(() => fetchPreview(this.value), 400);
+  });
+})();
+</script>
+
 <h3>直近の報告</h3>
 <table>
   <thead><tr><th>日時</th><th>固有番号</th><th>名称</th><th>区分</th><th>数量</th><th>担当</th><th>備考</th></tr></thead>
   <tbody>
     {% for r in recent %}
     <tr>
-      <td>{{ r.reported_at.strftime('%Y-%m-%d %H:%M') if r.reported_at else '' }}</td>
+      <td>{{ (r.reported_at|jst).strftime('%Y-%m-%d %H:%M') if r.reported_at else '' }}</td>
       <td>{{ r.item.item_code }}</td>
       <td>{{ r.item.name }}</td>
       <td>{{ '使用' if r.report_type.value=='used' else '仕損' }}</td>
